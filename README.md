@@ -17,7 +17,7 @@
     {
       "kind": "git",
       "repository": "https://github.com/kantiai/vcpkg-registry",
-      "baseline": "BASELINE",
+      "baseline": "ec33b795f26cfbe17adaa7f8c23f8301c8153972",
       "packages": ["kanti-tts"]
     }
   ]
