@@ -1,0 +1,4 @@
+kanti-tts provides CMake targets:
+
+  find_package(Kanti CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Kanti::kanti)

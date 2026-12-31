@@ -1,0 +1,26 @@
+name: Install
+on: [push, workflow_dispatch]
+permissions: {contents: read}
+jobs:
+  vcpkg:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-latest, windows-latest, macos-latest]}
+    runs-on: ${{ matrix.os }}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install from this registry on GitHub, build and speak
+        run: |
+          cd test
+          base=$(git -C "$VCPKG_INSTALLATION_ROOT" rev-parse HEAD)
+          cat > vcpkg-configuration.json <<C
+          {
+            "default-registry": {"kind": "git", "repository": "https://github.com/microsoft/vcpkg", "baseline": "$base"},
+            "registries": [{"kind": "git", "repository": "https://github.com/kantiai/vcpkg-registry", "baseline": "$GITHUB_SHA", "packages": ["kanti-tts"]}]
+          }
+          C
+          cmake -B build -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release
+          app=$(find build -name app -type f -o -name app.exe -type f | head -1); "$app"
+          test $(wc -c < coffee.wav) -gt 20000
